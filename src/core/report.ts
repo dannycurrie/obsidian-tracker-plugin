@@ -95,7 +95,7 @@ export interface ReportMetric {
 export interface ReportProject {
   title: string;
   path: string;
-  /** First open task under "Next actions"; null = "No next action". */
+  /** First open task under "Actions" / "Next actions"; null = "No next action". */
   nextAction: string | null;
 }
 

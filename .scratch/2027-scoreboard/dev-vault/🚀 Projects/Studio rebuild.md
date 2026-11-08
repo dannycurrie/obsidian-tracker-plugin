@@ -1,5 +1,7 @@
 ---
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: creative
 status: actve
 ---

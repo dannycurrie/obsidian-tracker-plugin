@@ -1,10 +1,12 @@
 ---
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: finances
-status: active
+status: In progress
 ---
 # Remortgage
 
-## Next actions
+## Actions
 
 - [ ] Book a call with the broker

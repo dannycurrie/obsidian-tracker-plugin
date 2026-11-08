@@ -1,11 +1,13 @@
 ---
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: self
-status: backlog
+status: Backlog
 rank: 2
 ---
 # Morning routine
 
-## Next actions
+## Actions
 
 - [ ] Try a 10-minute sit before breakfast for a week

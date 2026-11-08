@@ -181,21 +181,23 @@ Scores must be deterministic and unit-tested, because the dashboard is only usef
 
 Strategic projects are read from notes in the vault. The note is the source of truth, and the dashboard never stores project data of its own.
 
-A note in the 🚀 Projects folder (subfolders included) is a strategic project if its frontmatter has `type: strategic-project`. Its fields:
+A note in the 🚀 Projects folder (subfolders included) is a strategic project if its frontmatter has `type: project` and the `strategic` tag in `tags` (an inline `#strategic` on a task doesn't count). These are the vault's existing project fields:
 
 ```yaml
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: career          # goal id from the config
-status: active        # active | backlog | done | dropped
-rank: 2               # backlog pull order; ignored when active
+status: In progress   # In progress | Backlog | Done | Cancelled
+rank: 2               # optional: backlog pull order; ignored when active
 ```
 
-There is no `stage` field. Finishing a project means setting `status: done`, which removes it from the dashboard.
+There is no `stage` field. Finishing a project means setting `status: Done`, which removes it from the dashboard.
 
-- **Active cards** show notes with `status: active`. If more than three are active, show all of them and turn the slot label orange ("4 of 3 slots in use").
-- **Backlog** shows `status: backlog`, sorted by `rank` and then by title.
-- **Next action** is the first unchecked task (`- [ ]`) under the note's `## Next actions` heading. If there is none, show "No next action" in orange, because a project without a concrete next step is stalled.
-- **Malformed notes:** a strategic-project note with a missing or unknown `status` is left out and listed under "N project notes need fixing". A note whose `goal` isn't in the config is still shown, with a grey "unknown goal" tag.
+- **Active cards** show notes with `status: In progress`. If more than three are active, show all of them and turn the slot label orange ("4 of 3 slots in use").
+- **Backlog** shows `status: Backlog`, sorted by `rank` (notes without one last) and then by title.
+- **Next action** is the first unchecked task (`- [ ]`) under the note's `## Actions` (or `## Next actions`) heading, shown without its trailing tags and Tasks-plugin metadata (dates, recurrence, priority). If there is none, show "No next action" in orange, because a project without a concrete next step is stalled.
+- **Malformed notes:** a strategic project note with a missing or unknown `status` (matched case-insensitively; `active` and `dropped` are also accepted) is left out and listed under "N project notes need fixing". A note whose `goal` isn't in the config is still shown, with a grey "unknown goal" tag.
 - Clicking a project name opens its note in the current Obsidian workspace (the standard internal-link behaviour, so Ctrl/Cmd-click opens a new pane).
 - Changes to project notes appear on the dashboard without a manual refresh (listen to vault metadata change events).
 

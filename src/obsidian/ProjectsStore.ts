@@ -1,5 +1,5 @@
 /**
- * Live list of strategic-project notes for the Scoreboard view (ticket 08).
+ * Live list of strategic project notes for the Scoreboard view (ticket 08).
  * Kept separate from ScoreboardStore: the notes are the source of truth, so
  * nothing here is persisted. No `obsidian` imports (the reader is injected),
  * so it is unit-tested with fakes; `projectNotes.ts` supplies the vault reader
@@ -15,7 +15,7 @@ export interface ProjectsState {
 }
 
 export interface ProjectsStoreDeps {
-  /** Reads every strategic-project note in the projects folder. */
+  /** Reads every strategic project note in the projects folder. */
   readNotes: () => Promise<ProjectNote[]>;
   /** Delay that batches bursts of change events into one read. Default 250 ms. */
   debounceMs?: number;

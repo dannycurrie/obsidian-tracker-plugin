@@ -1,6 +1,7 @@
 /**
  * Strategic projects (see GLOSSARY.md): notes in the projects folder whose
- * frontmatter has `type: strategic-project`. Pure: no Obsidian imports.
+ * frontmatter has `type: project` and the `strategic` tag in its `tags`.
+ * Pure: no Obsidian imports.
  *
  * Pipeline: the Obsidian reader turns each note into a `ProjectNoteInput`
  * (path, title, frontmatter, markdown), `parseProjectNote` keeps the
@@ -9,14 +10,27 @@
  * the source of truth; nothing here is stored or written back.
  */
 
-export const STRATEGIC_PROJECT_TYPE = "strategic-project";
+/** Frontmatter `type` of a project note. */
+export const PROJECT_TYPE = "project";
+/** Frontmatter tag (without "#") that makes a project strategic. */
+export const STRATEGIC_TAG = "strategic";
 /** Active project slots; more than this turns the slot label orange. */
 export const PROJECT_SLOT_LIMIT = 3;
-/** Heading whose first unchecked task is the next action. */
-export const NEXT_ACTIONS_HEADING = "Next actions";
+/** Headings whose first unchecked task is the next action (case-insensitive). */
+export const NEXT_ACTIONS_HEADINGS: readonly string[] = ["Actions", "Next actions"];
 
 export type ProjectStatus = "active" | "backlog" | "done" | "dropped";
-const PROJECT_STATUSES: readonly ProjectStatus[] = ["active", "backlog", "done", "dropped"];
+/** `status` values as written in the vault (lower-cased) → project status. */
+const STATUS_ALIASES: Readonly<Record<string, ProjectStatus>> = {
+  "in progress": "active",
+  active: "active",
+  backlog: "backlog",
+  done: "done",
+  completed: "done",
+  cancelled: "dropped",
+  canceled: "dropped",
+  dropped: "dropped",
+};
 
 /** One markdown note as read from the vault. */
 export interface ProjectNoteInput {
@@ -34,7 +48,7 @@ export interface ProjectNoteInput {
 export interface ProjectNote {
   path: string;
   title: string;
-  /** Null when `status` is missing or not one of the four statuses. */
+  /** Null when `status` is missing or not a known status (see STATUS_ALIASES). */
   status: ProjectStatus | null;
   /** The `status` value as written, for the "needs fixing" message. */
   rawStatus: string | null;
@@ -42,7 +56,7 @@ export interface ProjectNote {
   goalId: string | null;
   /** Backlog pull order; null when missing or not a number. */
   rank: number | null;
-  /** First unchecked task under "Next actions", or null. */
+  /** First unchecked task under "Actions" / "Next actions", tags and Tasks metadata removed, or null. */
   nextAction: string | null;
 }
 
@@ -104,10 +118,32 @@ export function isInFolder(path: string, folder: string): boolean {
   return path.normalize("NFC").startsWith(`${f}/`);
 }
 
-/** Whether the frontmatter marks a strategic project (`type: strategic-project`). */
+/**
+ * Whether the frontmatter marks a strategic project: `type: project` and the
+ * `strategic` tag in `tags` (or `tag`), as a list or a comma/space separated
+ * string, with or without "#". Inline #strategic tags in the body (e.g. on
+ * tasks) don't count.
+ */
 export function isStrategicProject(frontmatter: Record<string, unknown> | null | undefined): boolean {
   const type = frontmatter?.["type"];
-  return typeof type === "string" && type.trim().toLowerCase() === STRATEGIC_PROJECT_TYPE;
+  if (typeof type !== "string" || type.trim().toLowerCase() !== PROJECT_TYPE) return false;
+  return frontmatterTags(frontmatter).includes(STRATEGIC_TAG);
+}
+
+/** Frontmatter tags, lower-cased, without "#". */
+function frontmatterTags(frontmatter: Record<string, unknown> | null | undefined): string[] {
+  const raw = frontmatter?.["tags"] ?? frontmatter?.["tag"];
+  const items = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/[,\s]+/) : [];
+  return items
+    .filter((t): t is string => typeof t === "string")
+    .map((t) => t.trim().replace(/^#/, "").toLowerCase())
+    .filter((t) => t !== "");
+}
+
+/** Maps a `status` value as written ("In progress", "Cancelled", …) to a project status. */
+export function projectStatusOf(rawStatus: string | null): ProjectStatus | null {
+  if (rawStatus === null) return null;
+  return STATUS_ALIASES[rawStatus.trim().toLowerCase().replace(/\s+/g, " ")] ?? null;
 }
 
 /** Reads a note's project fields; null if it isn't a strategic project. */
@@ -115,8 +151,7 @@ export function parseProjectNote(input: ProjectNoteInput): ProjectNote | null {
   const fm = input.frontmatter;
   if (!fm || !isStrategicProject(fm)) return null;
   const rawStatus = scalarText(fm["status"]);
-  const normalised = rawStatus?.trim().toLowerCase() ?? "";
-  const status = (PROJECT_STATUSES as readonly string[]).includes(normalised) ? (normalised as ProjectStatus) : null;
+  const status = projectStatusOf(rawStatus);
   const goal = scalarText(fm["goal"])?.trim();
   return {
     path: input.path,
@@ -130,10 +165,11 @@ export function parseProjectNote(input: ProjectNoteInput): ProjectNote | null {
 }
 
 /**
- * The first unchecked task (`- [ ] …`, also `*` / `+` / numbered) under a
- * "Next actions" heading (any level, case-insensitive), up to the next
- * heading of the same or a higher level. Frontmatter and fenced code blocks
- * are skipped. Returns the task text, trimmed, or null.
+ * The first unchecked task (`- [ ] …`, also `*` / `+` / numbered) under an
+ * "Actions" or "Next actions" heading (any level, case-insensitive), up to
+ * the next heading of the same or a higher level. Frontmatter and fenced code
+ * blocks are skipped. Returns the task text with Tasks-plugin metadata and
+ * trailing tags removed (see `cleanTaskText`), or null.
  */
 export function nextActionFromMarkdown(markdown: string): string | null {
   const lines = stripFrontmatter(markdown).split(/\r?\n/);
@@ -152,7 +188,8 @@ export function nextActionFromMarkdown(markdown: string): string | null {
     if (heading) {
       const level = heading[1]!.length;
       if (sectionLevel !== null && level <= sectionLevel) sectionLevel = null;
-      if (sectionLevel === null && heading[2]!.trim().toLowerCase() === NEXT_ACTIONS_HEADING.toLowerCase()) {
+      const title = heading[2]!.trim().toLowerCase();
+      if (sectionLevel === null && NEXT_ACTIONS_HEADINGS.some((h) => h.toLowerCase() === title)) {
         sectionLevel = level;
       }
       continue;
@@ -160,7 +197,7 @@ export function nextActionFromMarkdown(markdown: string): string | null {
     if (sectionLevel === null) continue;
     const task = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[ \]\s+(.*)$/.exec(line);
     if (task) {
-      const text = task[1]!.trim();
+      const text = cleanTaskText(task[1]!);
       if (text !== "") return text;
     }
   }
@@ -193,6 +230,21 @@ export function buildProjectsModel(notes: readonly ProjectNote[], goals: readonl
   backlog.sort((a, b) => compareRanks(a.rank, b.rank) || compareTitles(a.title, b.title) || compareTitles(a.path, b.path));
   malformed.sort((a, b) => compareTitles(a.title, b.title) || compareTitles(a.path, b.path));
   return { active, backlog, malformed, slotLimit: PROJECT_SLOT_LIMIT, overSlotLimit: active.length > PROJECT_SLOT_LIMIT };
+}
+
+/** Tasks-plugin metadata signifiers: dates, recurrence, priority, ids, dependencies. */
+const TASKS_METADATA = /\s*(?:📅|⏳|🛫|➕|✅|❌|🔁|⏫|🔼|🔽|⏬|🔺|🆔|⛔|🏁)[\s\S]*$/u;
+
+/**
+ * Task text for display: drops Tasks-plugin metadata (everything from the
+ * first signifier such as "📅" or "🔁") and trailing #tags.
+ * "Raise overpayment #personal #strategic ➕ 2026-11-07" → "Raise overpayment".
+ */
+export function cleanTaskText(text: string): string {
+  return text
+    .replace(TASKS_METADATA, "")
+    .replace(/(?:(?:^|\s+)#[^\s#]+)+\s*$/u, "")
+    .trim();
 }
 
 /** "N of 3 slots in use". */

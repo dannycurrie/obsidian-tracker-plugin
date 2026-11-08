@@ -78,4 +78,4 @@ _Avoid_: Initiative, epic
 The strategic projects with status backlog, in pull order.
 
 **Next action**:
-The first unchecked task under a strategic project's "Next actions" heading.
+The first unchecked task under a strategic project's "Actions" heading.

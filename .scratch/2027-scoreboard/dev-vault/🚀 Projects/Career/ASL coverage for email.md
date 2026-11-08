@@ -1,13 +1,15 @@
 ---
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: career
-status: backlog
+status: Backlog
 rank: 1
 ---
 # ASL coverage for email
 
 In a subfolder of 🚀 Projects, to check subfolders are read.
 
-## Next actions
+## Actions
 
 - [ ] Draft the routing rules

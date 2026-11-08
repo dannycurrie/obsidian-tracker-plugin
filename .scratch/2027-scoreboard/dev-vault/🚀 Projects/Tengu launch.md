@@ -1,13 +1,15 @@
 ---
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: career
-status: active
+status: In progress
 ---
 # Tengu launch
 
 Get Tengu to 25 weekly active users.
 
-## Next actions
+## Actions
 
 - [x] Ship the onboarding checklist
 - [ ] Email the beta list about the March release
