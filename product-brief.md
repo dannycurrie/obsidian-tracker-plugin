@@ -58,7 +58,7 @@ Goals and metrics are defined in one config file in the vault, so targets can ch
 - **year**: a running total or level against a 31 December target, with a plan curve, over **calendar** 2027 (1 Jan – 31 Dec). Note that 1–3 Jan 2027 fall in 2026-W53: they count toward year metrics but belong to no 2027 week.
 - **untargeted**: shown with its trend and excluded from all scores.
 
-v1 scores 5 weekly metrics and 6 year metrics:
+v1 scores 7 weekly metrics and 6 year metrics:
 
 | Goal | Metric | Kind | Target | Plan curve | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -69,8 +69,10 @@ v1 scores 5 weekly metrics and 6 year metrics:
 | Career | Clients migrated to new React platform | year (level) | 100% by end of Q4 | quarterly from 0%: Q1 10%, Q2 50%, Q3 80%, Q4 100% | manual |
 | Family | Homework time with N | weekly | 60 min | — | tracker |
 | Family | \[x\] with S | year | 12 | linear from 0 | manual |
-| Self | Meditation | weekly | 100 min | — | tracker |
-| Self | Feedback given | weekly | 10 | — | tracker |
+| Sharpen my thinking | Meditation | weekly | 100 min | — | tracker |
+| Sharpen my thinking | Deep work (logged in 25-min blocks) | weekly | 100 min | — | tracker |
+| Sharpen my thinking | Decisions logged | weekly | 3 | — | manual (may move to an app later) |
+| Communication | Feedback given | weekly | 10 | — | tracker |
 | Creative | Music practice, playing, recording | weekly | 60 min | — | manual |
 | Creative | EPs released | year | 5 | linear until release dates are set, then milestones | manual |
 

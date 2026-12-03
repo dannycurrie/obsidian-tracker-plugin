@@ -5,7 +5,7 @@ A personal scoreboard inside Obsidian that shows whether Danny is winning this w
 ## Goals and metrics
 
 **Goal**:
-One of the five life areas (Finances, Career, Family, Self, Creative), each with a one-line statement.
+One of the six life areas (Finances, Career, Family, Sharpen my thinking, Communication, Creative), each with a one-line statement.
 _Avoid_: Area, category, (using "goal" for a number)
 
 **Metric**:
