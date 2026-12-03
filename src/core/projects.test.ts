@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   buildProjectsModel,
+  cleanTaskText,
+  isStrategicProject,
+  projectStatusOf,
   isInFolder,
   needsFixingLabel,
   nextActionFromMarkdown,
@@ -32,10 +35,19 @@ function input(frontmatter: Record<string, unknown> | null, markdown = "", title
 }
 
 describe("nextActionFromMarkdown", () => {
+  it("reads the first open task under ## Actions, cleaned", () => {
+    const md = "## Outcome\n\n## Actions\n- [x] Done #work\n- [ ] Write next steps for EP #personal #strategic ➕ 2026-11-07\n## Notes\n- [ ] Not this\n";
+    expect(nextActionFromMarkdown(md)).toBe("Write next steps for EP");
+  });
+
+  it("skips a task that is only tags and metadata", () => {
+    expect(nextActionFromMarkdown("## Actions\n- [ ] #strategic 📅 2026-11-13\n- [ ] Real one\n")).toBe("Real one");
+  });
+
   it("returns the first unchecked task under ## Next actions", () => {
     const md = [
       "---",
-      "type: strategic-project",
+      "type: project",
       "---",
       "# Project",
       "- [ ] Not this one (before the heading)",
@@ -84,6 +96,55 @@ describe("nextActionFromMarkdown", () => {
   });
 });
 
+describe("isStrategicProject", () => {
+  it("needs type: project and the strategic tag in frontmatter tags", () => {
+    expect(isStrategicProject({ type: "project", tags: ["strategic"] })).toBe(true);
+    expect(isStrategicProject({ type: "Project", tags: ["work", "#Strategic"] })).toBe(true);
+    expect(isStrategicProject({ type: "project", tags: "work, strategic" })).toBe(true);
+    expect(isStrategicProject({ type: "project", tags: "#strategic" })).toBe(true);
+    expect(isStrategicProject({ type: "project", tag: ["strategic"] })).toBe(true);
+  });
+
+  it("rejects projects without the tag and tagged notes that aren't projects", () => {
+    expect(isStrategicProject({ type: "project", tags: ["work"] })).toBe(false);
+    expect(isStrategicProject({ type: "project" })).toBe(false);
+    expect(isStrategicProject({ type: "project", tags: ["strategic-ish"] })).toBe(false);
+    expect(isStrategicProject({ type: "meeting", tags: ["strategic"] })).toBe(false);
+    expect(isStrategicProject({ type: "strategic-project" })).toBe(false);
+    expect(isStrategicProject(null)).toBe(false);
+  });
+});
+
+describe("projectStatusOf", () => {
+  it("maps the vault's status values", () => {
+    expect(projectStatusOf("In progress")).toBe("active");
+    expect(projectStatusOf("in  Progress ")).toBe("active");
+    expect(projectStatusOf("Backlog")).toBe("backlog");
+    expect(projectStatusOf("Done")).toBe("done");
+    expect(projectStatusOf("Cancelled")).toBe("dropped");
+    expect(projectStatusOf("active")).toBe("active");
+    expect(projectStatusOf("dropped")).toBe("dropped");
+  });
+
+  it("returns null for missing or unknown values", () => {
+    expect(projectStatusOf(null)).toBeNull();
+    expect(projectStatusOf("Paused")).toBeNull();
+  });
+});
+
+describe("cleanTaskText", () => {
+  it("drops Tasks metadata and trailing tags", () => {
+    expect(cleanTaskText("Raise monthly overpayment to £2,200 #personal #strategic ➕ 2026-11-07")).toBe(
+      "Raise monthly overpayment to £2,200",
+    );
+    expect(cleanTaskText("Review [dashboard](https://x.test/a#b) #work #strategic 🔁 every week 📅 2026-11-13")).toBe(
+      "Review [dashboard](https://x.test/a#b)",
+    );
+    expect(cleanTaskText("Ship #v2 release notes")).toBe("Ship #v2 release notes");
+    expect(cleanTaskText("Plain task")).toBe("Plain task");
+  });
+});
+
 describe("isInFolder", () => {
   it("matches the folder and its subfolders", () => {
     expect(isInFolder("🚀 Projects/A.md", "🚀 Projects/")).toBe(true);
@@ -110,7 +171,7 @@ describe("parseProjectNote", () => {
 
   it("reads goal, status, rank and next action", () => {
     const parsed = parseProjectNote(
-      input({ type: "strategic-project", goal: "career", status: "Backlog", rank: "2" }, "## Next actions\n- [ ] Go", "Tengu"),
+      input({ type: "project", tags: ["strategic"], goal: "career", status: "Backlog", rank: "2" }, "## Next actions\n- [ ] Go", "Tengu"),
     );
     expect(parsed).toEqual({
       path: "🚀 Projects/Tengu.md",
@@ -124,15 +185,15 @@ describe("parseProjectNote", () => {
   });
 
   it("marks missing or unknown status as null and keeps the raw value", () => {
-    expect(parseProjectNote(input({ type: "strategic-project" }))).toMatchObject({ status: null, rawStatus: null });
-    expect(parseProjectNote(input({ type: "strategic-project", status: "paused" }))).toMatchObject({
+    expect(parseProjectNote(input({ type: "project", tags: ["strategic"] }))).toMatchObject({ status: null, rawStatus: null });
+    expect(parseProjectNote(input({ type: "project", tags: ["strategic"], status: "paused" }))).toMatchObject({
       status: null,
       rawStatus: "paused",
     });
   });
 
   it("treats a non-numeric rank as missing", () => {
-    expect(parseProjectNote(input({ type: "strategic-project", status: "backlog", rank: "soon" }))?.rank).toBeNull();
+    expect(parseProjectNote(input({ type: "project", tags: ["strategic"], status: "backlog", rank: "soon" }))?.rank).toBeNull();
   });
 });
 

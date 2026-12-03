@@ -203,8 +203,8 @@ No metric is untargeted in v1. To check:
 
 **B-15. (08) Editing project notes updates the view without Refresh, including the emoji folder with subfolders on desktop and mobile. ⏳**
 Covered by `ProjectsStore.test.ts` › "batches change events into one read".
-1. In `EP two.md`, add `- [ ] Book studio time` under `## Next actions`. Within about a second the card shows "Next: Book studio time".
-2. Set `Morning routine.md` to `status: active`. The slot label turns orange: "4 of 3 slots in use · over the limit".
+1. In `EP two.md`, add `- [ ] Book studio time` under `## Actions`. Within about a second the card shows "Next: Book studio time".
+2. Set `Morning routine.md` to `status: In progress`. The slot label turns orange: "4 of 3 slots in use · over the limit".
 3. Fix Studio rebuild's status to `backlog`. The "needs fixing" line goes away.
 4. Move `Career/ASL coverage for email.md` out of `🚀 Projects/`. It disappears.
 5. Repeat one edit on the phone.

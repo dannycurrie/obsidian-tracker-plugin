@@ -5,7 +5,7 @@ A personal scoreboard inside Obsidian that shows whether Danny is winning this w
 ## Goals and metrics
 
 **Goal**:
-One of the five life areas (Finances, Career, Family, Self, Creative), each with a one-line statement.
+One of the six life areas (Finances, Career, Family, Sharpen my thinking, Communication, Creative), each with a one-line statement.
 _Avoid_: Area, category, (using "goal" for a number)
 
 **Metric**:
@@ -78,4 +78,4 @@ _Avoid_: Initiative, epic
 The strategic projects with status backlog, in pull order.
 
 **Next action**:
-The first unchecked task under a strategic project's "Next actions" heading.
+The first unchecked task under a strategic project's "Actions" heading.

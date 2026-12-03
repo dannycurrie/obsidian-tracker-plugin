@@ -8,8 +8,8 @@ import { isInFolder, isStrategicProject, parseProjectNote, type ProjectNote } fr
 import type { ProjectsStore } from "./ProjectsStore";
 
 /**
- * Every strategic-project note under `folder` (subfolders included).
- * Frontmatter comes from the metadata cache; only strategic-project notes
+ * Every strategic project note under `folder` (subfolders included).
+ * Frontmatter comes from the metadata cache; only strategic project notes
  * have their text read (cachedRead) for the next action.
  */
 export async function readProjectNotes(app: App, folder: string): Promise<ProjectNote[]> {

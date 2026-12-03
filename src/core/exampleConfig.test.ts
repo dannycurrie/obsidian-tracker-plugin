@@ -10,7 +10,7 @@ describe("examples/scoreboard.yaml (the real 2027 config)", () => {
     expect(validateConfigText(text).problems).toEqual([]);
   });
 
-  it("defines the brief's 11 metrics with their kinds, targets, plan curves and sources", () => {
+  it("defines the brief's 13 metrics with their kinds, targets, plan curves and sources", () => {
     const { config } = validateConfigText(text);
     const linear = { type: "linear", baseline: 0 };
     const ramp = { type: "quarterly", baseline: 0, quarters: [10, 50, 80, 100] };
@@ -33,8 +33,10 @@ describe("examples/scoreboard.yaml (the real 2027 config)", () => {
       { goal: "career", id: "react-migration", kind: "year", level: true, target: 100, plan: ramp, source: "manual" },
       { goal: "family", id: "homework-n", kind: "weekly", level: false, target: 60, plan: null, source: "tracker" },
       { goal: "family", id: "time-with-s", kind: "year", level: false, target: 12, plan: linear, source: "manual" },
-      { goal: "self", id: "meditation", kind: "weekly", level: false, target: 100, plan: null, source: "tracker" },
-      { goal: "self", id: "feedback-given", kind: "weekly", level: false, target: 10, plan: null, source: "tracker" },
+      { goal: "thinking", id: "meditation", kind: "weekly", level: false, target: 100, plan: null, source: "tracker" },
+      { goal: "thinking", id: "deep-work", kind: "weekly", level: false, target: 100, plan: null, source: "tracker" },
+      { goal: "thinking", id: "decisions-logged", kind: "weekly", level: false, target: 3, plan: null, source: "manual" },
+      { goal: "communication", id: "feedback-given", kind: "weekly", level: false, target: 10, plan: null, source: "tracker" },
       { goal: "creative", id: "music-practice", kind: "weekly", level: false, target: 60, plan: null, source: "manual" },
       { goal: "creative", id: "eps", kind: "year", level: false, target: 5, plan: linear, source: "manual" },
     ]);

@@ -13,14 +13,14 @@ describe("loadConfigFromYaml", () => {
     expect(config?.goals.map((g) => g.id)).toEqual(["career", "self", "creative"]);
   });
 
-  it("reads the full example config: 5 goals, 5 weekly and 6 year metrics", () => {
+  it("reads the full example config: 6 goals, 7 weekly and 6 year metrics", () => {
     const { config, problems } = loadConfigFromYaml(exampleConfigText);
     expect(problems).toEqual([]);
     const metrics = allMetrics(config!);
-    expect(config!.goals).toHaveLength(5);
-    expect(metrics.filter((m) => m.kind === "weekly")).toHaveLength(5);
+    expect(config!.goals).toHaveLength(6);
+    expect(metrics.filter((m) => m.kind === "weekly")).toHaveLength(7);
     expect(metrics.filter((m) => m.kind === "year")).toHaveLength(6);
-    expect(manualMetrics(config!)).toHaveLength(8);
+    expect(manualMetrics(config!)).toHaveLength(9);
   });
 
   it("types every metric field", () => {

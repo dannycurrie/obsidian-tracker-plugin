@@ -1,12 +1,14 @@
 ---
-type: strategic-project
+type: project
+tags:
+  - strategic
 goal: creative
-status: active
+status: In progress
 ---
 # EP two
 
 No next action yet: the scoreboard should show "No next action" in orange.
 
-## Next actions
+## Actions
 
 - [x] Pick the five songs

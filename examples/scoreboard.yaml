@@ -2,11 +2,11 @@
 # Data model table). Copy it to the config path set in the plugin settings
 # (default: 🗺️ Plans/🎯 2027 Plan/scoreboard.yaml).
 #
-# TODO(Danny): the three tracker `metric` ids below are placeholders
+# TODO(Danny): the four tracker `metric` ids below are placeholders
 # ("TODO-tracker-id-…"). Set the Tracker API key in the plugin settings, open
 # the scoreboard and Refresh: the config banner then lists every tracker
 # metric's name and real id. Paste the right id over each placeholder and
-# Refresh again. Until then those three metrics show no values (static
+# Refresh again. Until then those four metrics show no values (static
 # validation accepts the placeholders; only the live API rejects them).
 #
 # Open questions (brief › Open questions):
@@ -97,9 +97,9 @@ goals:
         target: 12
         plan: { type: linear, baseline: 0 }
         source: { type: manual, cadence: ad-hoc }
-  - id: self
-    name: Self
-    statement: Operate from strength, not fear, in everything I do
+  - id: thinking
+    name: Sharpen my thinking
+    statement: Protecting deep focus and attention, clarifying my toughest problems, keeping my brain sharp
     metrics:
       - id: meditation
         label: Meditation
@@ -108,6 +108,24 @@ goals:
         unit: min
         # PLACEHOLDER id: replace with the real tracker id (see TODO at the top).
         source: { type: tracker, metric: "TODO-tracker-id-meditation", aggregate: sum }
+      # Logged in 25-minute blocks, so the week's total is a multiple of 25.
+      - id: deep-work
+        label: Deep work
+        kind: weekly
+        target: 100
+        unit: min
+        # PLACEHOLDER id: replace with the real tracker id (see TODO at the top).
+        source: { type: tracker, metric: "TODO-tracker-id-deep-work", aggregate: sum }
+      # Entered by hand for now; may move to a tracker app later.
+      - id: decisions-logged
+        label: Decisions logged
+        kind: weekly
+        target: 3
+        source: { type: manual, cadence: weekly }
+  - id: communication
+    name: Communication
+    statement: Being clear and direct, setting expectations, influencing others
+    metrics:
       - id: feedback-given
         label: Feedback given
         kind: weekly
